@@ -124,11 +124,11 @@ export function scheduleForm(ctx) {
       <a id="book-handoff-sms" class="btn btn-blaze">Text this to Jay</a>
     </div>
     <p id="book-error" hidden>That did not go through. <a id="book-error-sms">Text Jay</a></p>
-    <div id="book-thanks" hidden>
-      <p id="book-thanks-label"></p>
-      <a id="book-ics" class="btn btn-ghost">Add to calendar</a>
-    </div>
-  </form>`;
+  </form>
+  <div id="book-thanks" hidden>
+    <p id="book-thanks-label"></p>
+    <a id="book-ics" class="btn btn-ghost">Add to calendar</a>
+  </div>`;
 }
 
 export function contactForm(ctx) {
@@ -157,8 +157,8 @@ export function contactForm(ctx) {
     <button id="contact-submit" class="btn btn-blaze" type="submit">Send to Jay</button>
     <div id="contact-handoff" hidden><a id="contact-handoff-sms" class="btn btn-blaze">Text this to Jay</a></div>
     <p id="contact-error" hidden>That did not go through. <a id="contact-error-sms">Text Jay</a></p>
-    <p id="contact-thanks" hidden>Jay has your note.</p>
-  </form>`;
+  </form>
+  <p id="contact-thanks" hidden>Jay has your note.</p>`;
 }
 
 // Jay's fleet list. The owner PIN is checked by the booking desk; nothing is kept in the browser.
