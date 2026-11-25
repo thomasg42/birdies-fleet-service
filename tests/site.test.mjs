@@ -164,9 +164,10 @@ test('AutoRepair schema stays inside confirmed fields', () => {
       assert.equal(node.address.addressCountry, 'US');
       assert.equal(node.address.streetAddress, undefined);
       assert.deepEqual(node.areaServed.map((t) => t.name).sort(), towns);
-      for (const key of ['priceRange', 'openingHours', 'aggregateRating', 'review', 'geo', 'logo', 'image']) {
+      for (const key of ['priceRange', 'openingHours', 'aggregateRating', 'review', 'geo', 'logo']) {
         assert.equal(node[key], undefined, key);
       }
+      assert.deepEqual(node.image, Object.values(SITE.photos).filter(p=>p.real).slice(0,6).map(p=>SITE.url+'/assets/'+p.src));
       assert.equal(node.legalName, 'Birdie’s Fleet Service & Backcountry Repair LLC');
       assert.deepEqual(node.openingHoursSpecification, [{
         '@type': 'OpeningHoursSpecification',
@@ -672,3 +673,44 @@ test('fleet and owner sign-ins can be saved by the phone', async () => {
   assert.equal(pin.value, '');
   assert.equal(login.hidden, true);
 });
+
+test('Jay photos are dimensioned, responsive, private-metadata free and all selected images appear', async () => {
+ const {JAY_PHOTOS}=await import('../src/jay-photos.mjs');
+ const gallery=readFileSync(join(docs,'work/index.html'),'utf8');
+ for(const p of JAY_PHOTOS){
+  assert.ok(gallery.includes(p.src),p.id);
+  assert.doesNotMatch(p.alt,/stock|fully insured|towing|before|after/i);
+  for(const v of p.variants){
+   const b=readFileSync(join(docs,'assets/photos/jay',v.file));
+   assert.ok(b.length<=150000,v.file);
+   assert.equal(b.toString('ascii',0,4),'RIFF');
+   for(let off=12;off+8<=b.length;){const type=b.toString('ascii',off,off+4);assert.ok(!['EXIF','XMP ','ICCP'].includes(type),v.file+type);const n=b.readUInt32LE(off+4);off+=8+n+(n%2);}
+  }
+ }
+ for(const file of htmlFiles()){
+  const html=readFileSync(file,'utf8');const {document}=parseHTML(html);
+  for(const img of document.querySelectorAll('.jay-photo img,.work-mosaic img')){
+   assert.ok(img.getAttribute('alt').length>10);assert.doesNotMatch(img.getAttribute('alt'),/Stock/);
+   assert.ok(+img.getAttribute('width')>0&&+img.getAttribute('height')>0);
+   assert.ok(img.getAttribute('srcset'));assert.ok(img.getAttribute('sizes'));
+  }
+  assert.ok(Buffer.byteLength(html)<60000,file);
+ }
+ assert.match(readFileSync(join(docs,'sitemap.xml'),'utf8'),/https:\/\/birdiesfleet.com\/work\//);
+ assert.ok(statSync(join(docs,'assets/site.css')).size<60000);
+});
+
+test('gallery uses native popovers with direct-link fallback, and marketing-only motion',()=>{
+ const {document}=parseHTML(readFileSync(join(docs,'work/index.html'),'utf8'));
+ for(const button of document.querySelectorAll('.photo-open')){
+  const pop=document.getElementById(button.getAttribute('popovertarget'));assert.ok(pop.hasAttribute('popover'));
+  assert.ok(pop.querySelector('[popovertargetaction="hide"]'));
+  assert.ok(button.parentElement.querySelector('a.photo-fallback[href*=".webp"]'));
+ }
+ for(const slug of ['schedule','contact','fleet-login','fleet-admin','reschedule']) assert.doesNotMatch(readFileSync(join(docs,slug,'index.html'),'utf8'),/work-mosaic|wheel-sequence|photo-popover/);
+ const css=readFileSync(join(docs,'assets/site.css'),'utf8');assert.match(css,/@supports selector\(:popover-open\)/);assert.match(css,/animation-timeline:view\(\)/);
+});
+
+test('all served WebP images have no EXIF or XMP, including retained assets',()=>{for(const f of walk(join(docs,'assets')).filter(f=>f.endsWith('.webp'))){const b=readFileSync(f);for(let i=12;i+8<=b.length;){const type=b.toString('ascii',i,i+4);assert.ok(!['EXIF','XMP '].includes(type),f);const n=b.readUInt32LE(i+4);i+=8+n+(n%2);}}});
+
+test('social preview stays a compact PNG',()=>{assert.ok(statSync(join(docs,'assets/og.png')).size<=200000);});

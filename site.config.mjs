@@ -1,4 +1,5 @@
 // Every fact the site may print. Status lives with the fact. UNCONFIRMED items are not rendered.
+import { JAY_BY_ID } from './src/jay-photos.mjs';
 import { DEFAULT_RULES } from './src/assets/birdies-core.js';
 
 export const LIVE_STATUSES = new Set(['PUBLIC', 'STATED']);
@@ -53,6 +54,7 @@ export const SITE = {
   },
   logo: null,
   photos: {
+  ...JAY_BY_ID,
   "forest": {
     "src": "photos/forest.webp",
     "width": 1000,

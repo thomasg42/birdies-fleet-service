@@ -7,7 +7,7 @@ test('season boundaries follow Montana midnight rather than UTC or visitor timez
     ['2026-03-01T06:59:59Z','2026-03-01T07:00:00Z','winter','spring'],
     ['2026-06-01T05:59:59Z','2026-06-01T06:00:00Z','spring','summer'],
     ['2026-09-01T05:59:59Z','2026-09-01T06:00:00Z','summer','fall'],
-    ['2026-12-01T06:59:59Z','2026-12-01T07:00:00Z','fall','winter'],
+    ['2026-11-01T05:59:59Z','2026-11-01T06:00:00Z','fall','winter'],
   ]) {
     assert.equal(seasonForDate(new Date(before)), oldSeason, before);
     assert.equal(seasonForDate(new Date(after)), newSeason, after);

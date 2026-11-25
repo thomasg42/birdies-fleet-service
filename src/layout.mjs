@@ -111,6 +111,7 @@ function footer(ctx) {
       ${socialLinks(ctx)}
     </div>
     <div>
+      <p><a href="${ctx.link('work')}">Work photos</a></p>
       <p class="foot-title">Services</p>
       <ul class="link-list">${services}</ul>
     </div>
@@ -161,7 +162,7 @@ ${noindex ? '<meta name="robots" content="noindex, nofollow">' : '<meta name="ro
 <meta property="og:image" content="${og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Birdie’s wordmark over a dark pine treeline">
+<meta property="og:image:alt" content="Birdie’s wordmark over an excavator on a rocky hillside">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(page.title)}">
@@ -202,6 +203,7 @@ export function businessSchema(ctx) {
     alternateName: SITE.shortName,
     url: SITE.url,
     telephone: SITE.phone.schema,
+    image: Object.values(SITE.photos).filter(p=>p.real).slice(0,6).map(p=>ctx.abs('assets/'+p.src)),
     openingHoursSpecification: [{
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: SITE.hours.days,

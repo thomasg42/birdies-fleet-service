@@ -1,3 +1,4 @@
+import { workMosaic, inlineWork, gallery, wheelSequence } from './work.mjs';
 import { forestPhoto } from './photos.mjs';
 import { metaTitle, metaDescription, liveServices, liveTowns } from '../site.config.mjs';
 import {
@@ -30,7 +31,7 @@ export const PAGES = [
     title: 'Birdie’s Fleet Service in Southwest Montana',
     description: 'Jay Smith brings fleet service and backcountry repair to the vehicle across Southwest Montana. Call or text 435-531-4127.',
     schema: (ctx) => [businessSchema(ctx), webSiteSchema(ctx)],
-    body: (ctx) => `${homeHero(ctx)}
+    body: (ctx) => `${homeHero(ctx)}${workMosaic(ctx)}
       <section class="section"><div class="wrap reveal">
         <h2>Mobile fleet service and backcountry repair across Southwest Montana</h2>
         ${serviceCards(ctx)}
@@ -78,6 +79,7 @@ for (const service of liveServices()) {
     body: (ctx) => `${crumbs(ctx, [{ name: 'Home', path: '' }, { name: service.name, path: service.slug }])}
       ${pageHero(ctx, { kicker: 'Southwest Montana', h1: ctx.esc(service.name), lead: ctx.esc(copy.description) })}
       <section class="section"><div class="wrap prose" data-service-copy>${copy.html}</div></section>
+      ${inlineWork(ctx, service.slug)}${service.slug === 'mobile-repair' ? wheelSequence(ctx) : ''}
       <section class="section band-char"><div class="wrap">
         <h2>Other services</h2>
         ${serviceLinks(ctx, service.slug)}
@@ -158,7 +160,7 @@ PAGES.push(page({
   ],
   body: (ctx) => `${crumbs(ctx, [{ name: 'Home', path: '' }, { name: 'About', path: 'about' }])}
     ${pageHero(ctx, { kicker: 'Owner', h1: 'Jay Smith', lead: 'Owner and mobile mechanic.' })}
-    <section class="section"><div class="wrap prose">${ABOUT_HTML}<p class="trust">${ctx.esc(ctx.SITE.trust)}</p></div></section>`,
+    <section class="section"><div class="wrap prose">${ABOUT_HTML}<p class="trust">${ctx.esc(ctx.SITE.trust)}</p></div></section>${inlineWork(ctx, "about")}`,
 }));
 
 PAGES.push(page({
@@ -274,3 +276,5 @@ PAGES.push(page({
       </div>
     </div></section>`,
 }));
+
+PAGES.push(page({slug:'work',title:'Work photos from Jay’s camera',description:'See mechanical details, equipment, tools and roadside work from Jay’s camera. Contact Birdie’s Fleet Service at 435-531-4127.',schema:ctx=>[breadcrumbSchema(ctx,[homeCrumb,{name:'Work photos',path:'work'}])],body:ctx=>`${pageHero(ctx,{kicker:'Birdie’s',h1:'Work photos',lead:'From the workshop to the back roads.'})}${gallery(ctx)}${ctaBand(ctx,'Book a window')}`}));
