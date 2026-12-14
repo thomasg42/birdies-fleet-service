@@ -1,6 +1,13 @@
 import { postJson } from './booking-api.js';
 import { val, mark, smsAnchor, setControl } from './booking-dom.js';
 
+const TYPE_LABELS = {
+  'request-service': 'Request service',
+  'fleet-account': 'Set up a fleet account',
+  quote: 'Ask about pricing',
+  'something-else': 'Something else',
+};
+
 export function bootContact(doc, opts) {
   const form = doc.getElementById('contact-form');
   if (!form) return;
@@ -8,7 +15,8 @@ export function bootContact(doc, opts) {
   const params = new URLSearchParams(opts.search || '');
   const type = form.querySelector('[name="type"]');
   const preset = params.get('type');
-  if (preset && type && [...type.options].some((o) => o.value === preset)) setControl(type, preset);
+  if (preset && type && type.options && [...type.options].some((o) => o.value === preset)) setControl(type, preset);
+  else if (preset && type && TYPE_LABELS[preset]) type.value = preset;
   const fleetFields = doc.getElementById('fleet-fields');
   const sync = () => { if (fleetFields) fleetFields.hidden = val(form, 'type') !== 'fleet-account'; };
   sync();
@@ -25,10 +33,13 @@ export function bootContact(doc, opts) {
     event.preventDefault();
     if (pending) return;
     if (val(form, 'website')) return;
+    const first = String(val(form, 'firstName') || '').trim();
+    const last = String(val(form, 'lastName') || '').trim();
+    const picked = type && type.options ? [...type.options].find((o) => o.value === val(form, 'type')) : null;
     const values = {
       type: val(form, 'type'),
-      typeLabel: type && [...type.options].find((o) => o.value === val(form, 'type')) ? [...type.options].find((o) => o.value === val(form, 'type')).textContent : val(form, 'type'),
-      name: val(form, 'name'),
+      typeLabel: picked ? picked.textContent : (TYPE_LABELS[val(form, 'type')] || val(form, 'type')),
+      name: form.querySelector('[name="firstName"]') ? [first, last].filter(Boolean).join(' ') : val(form, 'name'),
       phone: val(form, 'phone'),
       email: val(form, 'email'),
       company: fleetFields && fleetFields.hidden ? '' : val(form, 'company'),
@@ -36,7 +47,19 @@ export function bootContact(doc, opts) {
       where: val(form, 'where'),
       details: val(form, 'details'),
     };
-    const errs = core.validateLead(values);
+    // Same order as the page: first name, last name, email, phone.
+    const found = core.validateLead(values);
+    const errs = {};
+    if (form.querySelector('[name="firstName"]')) {
+      if (!first) errs.firstName = 'Add your first name.';
+      if (!last) errs.lastName = 'Add your last name.';
+      if (!String(values.email || '').trim()) errs.email = 'Add your email.';
+      else if (found.email) errs.email = found.email;
+      if (found.phone) errs.phone = found.phone;
+      if (found.type) errs.type = found.type;
+    } else {
+      Object.assign(errs, found);
+    }
     if (Object.keys(errs).length) {
       mark(form, errs);
       if (msg) msg.textContent = Object.values(errs)[0];

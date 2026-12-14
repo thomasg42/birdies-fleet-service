@@ -637,3 +637,6 @@ body[data-season="winter"] .seasonal-section{box-shadow:inset 0 2px 14px #dce7e6
 .work-mosaic{grid-auto-rows:220px}.work-mosaic .work-tile{min-height:0;overflow:hidden}.work-mosaic img{height:100%;aspect-ratio:auto}@media(max-width:700px){.work-mosaic{grid-auto-rows:170px}.work-mosaic .work-tile:first-child{grid-row:span 2}.work-mosaic .work-tile:first-child img{aspect-ratio:auto}}
 
 .work-mosaic{grid-auto-flow:dense}
+/* First + last name side by side when there is room (2026-12-13). */
+.name-row { display: grid; gap: inherit; }
+@media (min-width: 480px) { .name-row { grid-template-columns: 1fr 1fr; gap: 12px; } }

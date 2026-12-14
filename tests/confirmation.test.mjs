@@ -62,15 +62,52 @@ test('a successful booking shows its confirmation after the form hides', async (
 
 test('a successful note to Jay shows its confirmation after the form hides', async () => {
   const doc = dom('contact/index.html');
-  const fetchImpl = async () => new Response(JSON.stringify({ ok: true }), { status: 200 });
+  const posted = [];
+  const fetchImpl = async (url, init = {}) => {
+    posted.push(JSON.parse(init.body));
+    return new Response(JSON.stringify({ ok: true }), { status: 200 });
+  };
   bootContact(doc, { config: { leadEndpoint: '/leads', phoneE164: SITE.phone.e164 }, core, fetchImpl });
   const form = doc.getElementById('contact-form');
-  setControl(form.querySelector('[name="type"]'), 'request-service');
-  form.querySelector('[name="name"]').value = 'Morgan Lee';
+  assert.equal(form.querySelector('[name="type"]').value, 'request-service', 'hidden type defaults to a service request');
+  form.querySelector('[name="firstName"]').value = 'Morgan';
+  form.querySelector('[name="lastName"]').value = 'Lee';
+  form.querySelector('[name="email"]').value = 'morgan@example.com';
   form.querySelector('[name="phone"]').value = '4065550148';
-  form.querySelector('[name="details"]').value = 'Brakes grinding';
   submit(doc, form);
   await settle();
   assert.equal(form.hidden, true, 'form hides after sending');
   assert.equal(shown(doc.getElementById('contact-thanks')), true, 'confirmation visible');
+  assert.equal(posted.length, 1, 'posts once');
+  assert.equal(posted[0].name, 'Morgan Lee', 'Worker still receives one full name');
+  assert.equal(posted[0].email, 'morgan@example.com');
+  assert.equal(posted[0].type, 'request-service');
+});
+
+test('the contact form asks first name, last name, email, phone, in that order, and nothing else', () => {
+  const doc = dom('contact/index.html');
+  const form = doc.getElementById('contact-form');
+  const visible = [...form.querySelectorAll('input,select,textarea')]
+    .filter((el) => !['hidden', 'checkbox'].includes(el.getAttribute('type') || ''))
+    .filter((el) => shown(el) && !el.closest('[aria-hidden="true"]'))
+    .filter((el) => el.getAttribute('name') !== 'website');
+  assert.deepEqual(visible.map((el) => el.getAttribute('name')), ['firstName', 'lastName', 'email', 'phone']);
+  for (const el of visible) assert.ok(el.hasAttribute('required'), `${el.getAttribute('name')} is required`);
+  const consent = form.querySelector('[name="smsConsent"]');
+  assert.ok(consent && !consent.hasAttribute('checked') && !consent.hasAttribute('required'), 'text consent stays optional and unchecked');
+});
+
+test('the contact form blocks a missing email before posting', async () => {
+  const doc = dom('contact/index.html');
+  let calls = 0;
+  const fetchImpl = async () => { calls += 1; return new Response('{}', { status: 200 }); };
+  bootContact(doc, { config: { leadEndpoint: '/leads', phoneE164: SITE.phone.e164 }, core, fetchImpl });
+  const form = doc.getElementById('contact-form');
+  form.querySelector('[name="firstName"]').value = 'Morgan';
+  form.querySelector('[name="lastName"]').value = 'Lee';
+  form.querySelector('[name="phone"]').value = '4065550148';
+  submit(doc, form);
+  await settle();
+  assert.equal(calls, 0, 'nothing posted without an email');
+  assert.equal(form.hidden, false, 'form stays up so the customer can fix it');
 });

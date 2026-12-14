@@ -132,25 +132,16 @@ export function scheduleForm(ctx) {
 }
 
 export function contactForm(ctx) {
+  // Four fields, then submit (Thomas 2026-12-13). The need rides along hidden: "request-service" unless a link
+  // presets ?type=fleet-account, quote or something-else. The booking desk still gets type, name, phone, email.
   return `<form id="contact-form" class="stack">
-    <label>What do you need
-      <select name="type" required>
-        <option value="">Select one</option>
-        <option value="request-service">Request service</option>
-        <option value="fleet-account">Set up a fleet account</option>
-        <option value="quote">Ask about pricing</option>
-        <option value="something-else">Something else</option>
-      </select>
-    </label>
-    <div id="fleet-fields" hidden>
-      <label>Company <input name="company" autocomplete="organization"></label>
-      <label>Units <input name="units" autocomplete="off"></label>
+    <input type="hidden" name="type" value="request-service">
+    <div class="name-row">
+      <label>First name <input name="firstName" required autocomplete="given-name" autocapitalize="words"></label>
+      <label>Last name <input name="lastName" required autocomplete="family-name" autocapitalize="words"></label>
     </div>
-    <label>Your name <input name="name" required autocomplete="name"></label>
+    <label>Email <input name="email" type="email" required autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></label>
     <label>Phone <input name="phone" type="tel" required autocomplete="tel" inputmode="tel" pattern="[0-9\\(\\)+\\.\\s\\-]{10,}"></label>
-    <label>Email <input name="email" type="email" autocomplete="email"></label>
-    <label>Where <input name="where" autocomplete="off"></label>
-    <label>Details <textarea name="details"></textarea></label>
     <label class="check"><input name="smsConsent" type="checkbox" value="yes"> <span>${CONSENT} <a href="${ctx.link('privacy')}">Privacy</a></span></label>
     <p class="hp" hidden><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></p>
     <p id="contact-msg" class="form-msg" role="status"></p>

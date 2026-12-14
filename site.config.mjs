@@ -113,7 +113,7 @@ export const SITE = {
   }
 },
   updated: '2026-10-22',
-  assetVersion: '20261022-v0',
+  assetVersion: '20261213-v1',
   categories: [
     {
       id: 'fleet',
