@@ -215,7 +215,7 @@ test('photographic surfaces replace all cartoon placeholders', () => {
       assert.ok(Number(img.getAttribute('width')) > 0 && Number(img.getAttribute('height')) > 0);
     }
   }
-  assert.match(home, /hero\/rescue-2026-10-24-poster.webp/);
+  assert.match(home, /hero\/red-gmc-2026-12-14-poster.webp/);
   const photoFiles = walk(join(docs, 'assets/photos'));
   for (const file of photoFiles) assert.ok(statSync(file).size <= (file.includes('hero') || file.includes('forest-road') ? 200000 : 150000), file);
   assert.equal(readFileSync(join(docs, 'assets/og.png')).subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
@@ -230,8 +230,8 @@ test('hero supplies both scroll formats and a static poster', () => {
   const { document } = parseHTML(html);
   const video = document.querySelector('[data-hero-video]');
   assert.ok(video.getAttribute('data-src-16x9'));
-  assert.match(video.getAttribute('data-src-16x9'), /rescue-2026-10-24-desktop\.mp4/);
-  assert.match(video.getAttribute('data-src-9x16'), /rescue-2026-10-24-phone\.mp4/);
+  assert.match(video.getAttribute('data-src-16x9'), /red-gmc-2026-12-14-desktop\.mp4/);
+  assert.match(video.getAttribute('data-src-9x16'), /red-gmc-2026-12-14-phone\.mp4/);
   assert.doesNotMatch(html, /autoplay/);
 });
 

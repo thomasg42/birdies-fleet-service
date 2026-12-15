@@ -38,8 +38,8 @@ export function homeHero(ctx) {
   return `<section class="hero" data-hero-slot="rescue-review" data-hero-cut="full-rescue">
   <div class="hero-stage">
   <div class="hero-media">
-<picture class="hero-poster"><img src="${ctx.asset('hero/rescue-2026-10-24-poster.webp')}" width="1280" height="720" alt="" fetchpriority="high"></picture>
-<video data-hero-video data-src-16x9="${ctx.asset('hero/rescue-2026-10-24-desktop.mp4')}" data-src-9x16="${ctx.asset('hero/rescue-2026-10-24-phone.mp4')}" muted playsinline preload="none" aria-hidden="true"></video>
+<picture class="hero-poster"><img src="${ctx.asset('hero/red-gmc-2026-12-14-poster.webp')}" width="1280" height="720" alt="" fetchpriority="high"></picture>
+<video data-hero-video data-src-16x9="${ctx.asset('hero/red-gmc-2026-12-14-desktop.mp4')}" data-src-9x16="${ctx.asset('hero/red-gmc-2026-12-14-phone.mp4')}" muted playsinline preload="none" aria-hidden="true"></video>
 <canvas data-hero-canvas aria-hidden="true"></canvas>
 <div class="hero-finale" data-hero-finale aria-hidden="true">${wordmark(ctx)}</div>
 </div>
