@@ -181,13 +181,16 @@ function hoursFrom(rules) {
     : run ? `${names[days[0]]} to ${names[days[days.length - 1]]}`
     : days.map((d) => names[d]).join(', ');
   const fleetOnly = (rules.fleetWorkDays || []).filter((d) => !days.includes(d)).map((d) => names[d]);
+  // Thomas 2026-12-23: public hours match Jay's Google Business Profile, Open 24 hours.
+  // Booking windows still come from the booking rules; only the published hours change.
+  void dayText; void fleetOnly; void opens; void closes;
   return {
     status: 'STATED',
-    days: days.map((d) => names[d]),
-    fleetOnly: fleetOnly.length ? `${fleetOnly.join(' and ')}: fleet clients only` : '',
-    opens,
-    closes,
-    display: `${dayText}, ${clock(opens)} to ${clock(closes)}`,
+    days: names.slice(),
+    fleetOnly: '',
+    opens: '00:00',
+    closes: '23:59',
+    display: 'Open 24 hours, every day',
   };
 }
 

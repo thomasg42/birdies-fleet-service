@@ -171,9 +171,9 @@ test('AutoRepair schema stays inside confirmed fields', () => {
       assert.equal(node.legalName, 'Birdie’s Fleet Service & Backcountry Repair LLC');
       assert.deepEqual(node.openingHoursSpecification, [{
         '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-        opens: '08:00',
-        closes: '16:00',
+        dayOfWeek: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        opens: '00:00',
+        closes: '23:59',
       }]);
       assert.deepEqual(node.sameAs, Object.values(SITE.social).filter(Boolean).length ? Object.values(SITE.social).filter(Boolean) : undefined);
       assert.equal(node.hasOfferCatalog.itemListElement.length, 4);
@@ -187,7 +187,7 @@ test('every page footer shows LLC name, hours, and social slots', () => {
     if (!html.includes('class="site-footer"')) continue;
     const rel = relPosix(docs, file);
     assert.match(html, /Backcountry Repair LLC<\/small>/, rel);
-    assert.match(html, /Monday to Friday, 8 AM to 4 PM<br>Saturday: fleet clients only/, rel);
+    assert.match(html, /Open 24 hours, every day<\/p>/, rel);
     assert.match(html, /class="wrap foot-legal">© Birdie’s Fleet Service &amp; Backcountry Repair LLC</, rel);
     if (SITE.social.facebook) assert.ok(html.includes(`href="${SITE.social.facebook}"`), rel);
     else assert.doesNotMatch(html, />Facebook</, rel);
