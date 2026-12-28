@@ -49,6 +49,7 @@ export function homeHero(ctx) {
     <p class="tag">${esc(SITE.tagline)}</p>
     <div class="btn-row">
       <a class="btn btn-blaze" href="${ctx.link('schedule')}">Book a time</a>
+      <a class="btn btn-ghost" href="${ctx.link('contact')}#asap">Need service ASAP?</a>
       <a class="btn btn-ghost" href="${ctx.tel}">Call ${esc(SITE.phone.display)}</a>
       <a class="btn btn-ghost" href="${ctx.sms}">Text Jay</a>
     </div>
@@ -314,6 +315,7 @@ function scripts(ctx) {
     ? `\n<script type="module" src="${ctx.root}assets/dev-boot.js"></script>`
     : '';
   return `<script src="${ctx.root}assets/config.js"></script>${dev}
+${ctx.slug === 'schedule' ? `<script src="${ctx.asset('lead-popup.js')}" data-form="#book-form" data-accent="#E8631C" data-accent-ink="#1C1814" defer></script>` : `<script src="${ctx.asset('lead-popup.js')}" data-form="#contact-form" data-accent="#E8631C" data-accent-ink="#1C1814" data-ask="Need service ASAP?" data-owner="Jay" data-phone="${ctx.SITE.phone.e164}" data-phone-label="${esc(ctx.SITE.phone.display)}" defer></script>`}
 <script type="module" src="${ctx.asset('site.js')}"></script>
 <script src="${ctx.asset('fg-collect.js')}" data-business="birdies-fleet-service" defer></script>`;
 }

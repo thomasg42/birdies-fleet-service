@@ -47,6 +47,7 @@ export function bootContact(doc, opts) {
       where: val(form, 'where'),
       details: val(form, 'details'),
     };
+    if (globalThis.FGLead && globalThis.FGLead.asap()) values.details = ['ASAP: needs this by the end of the day. Please call them as soon as possible.', values.details].filter(Boolean).join(' ');
     // Same order as the page: first name, last name, email, phone.
     const found = core.validateLead(values);
     const errs = {};
@@ -93,6 +94,7 @@ export function bootContact(doc, opts) {
       if (handoff) handoff.hidden = true;
       form.hidden = true;
       if (msg) msg.textContent = '';
+      if (globalThis.FGLead) globalThis.FGLead.sent();
       return;
     }
     pending = false;

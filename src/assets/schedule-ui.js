@@ -227,6 +227,7 @@ export async function bootSchedule(doc, opts) {
     if (line) line.textContent = `Booked: ${label}.`;
     wireIcs(doc.getElementById('book-ics'), core, data.booking);
     if (msg) msg.textContent = '';
+    if (globalThis.FGLead) globalThis.FGLead.sent();
   });
 
   if (opts.timers !== false && mode === 'live') {
