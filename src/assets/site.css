@@ -514,18 +514,20 @@ html.js .google-map[data-google-map] { display: block; }
  .hero[data-hero-cut="full-rescue"] .hero-media::after { background:linear-gradient(90deg,#0f0d0bd9,#0f0d0b80 40%,transparent 65%),linear-gradient(0deg,#0f0d0b99,transparent 50%); }
 }
 /* Phones: one locked screen. The film fills it; headline and tagline sit at the bottom, just above
-   the fixed Call / Text / Book bar, which is the only call-to-action and never moves. */
+   the fixed Call / Text / Book bar, which never moves. The ASAP button is the one extra (Thomas, 2026-12-27). */
 @media(max-width:599px) {
  .hero.is-scrub { height:300svh; }
  .hero-stage { min-height:calc(100svh - var(--header-h)); }
  .hero[data-hero-slot="rescue-review"] .hero-inner { padding:1rem 0 calc(55px + 1.25rem + env(safe-area-inset-bottom)); }
  .hero[data-hero-slot="rescue-review"] .hero-inner > .wordmark,
- .hero[data-hero-slot="rescue-review"] .btn-row,
+ .hero[data-hero-slot="rescue-review"] .btn-row > :not([href$="#asap"]),
  .hero[data-hero-slot="rescue-review"] .help-line,
  .hero[data-hero-slot="rescue-review"] .fleet-link { display:none; }
  .hero[data-hero-slot="rescue-review"] .hero-media::after { background:linear-gradient(0deg,#0f0d0bf0,#0f0d0b80 26%,transparent 50%); }
  .hero[data-hero-slot="rescue-review"] h1 { font-size:clamp(1.75rem,7.6vw,2.4rem); max-width:20ch; margin:0; }
  .hero[data-hero-slot="rescue-review"] .tag { margin:.5rem 0 0; font-size:1.15rem; }
+ .hero[data-hero-slot="rescue-review"] .btn-row { display:block; margin-top:.9rem; }
+ .hero.is-finale .hero-inner .btn-row { visibility:hidden; }
 }
 
 /* Sharp existing wordmark revealed over the final hero stage. */
