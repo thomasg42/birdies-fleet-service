@@ -235,6 +235,15 @@ test('hero supplies both scroll formats and a static poster', () => {
   assert.doesNotMatch(html, /autoplay/);
 });
 
+test('hero copy starts where the scroll version puts it, so the headline never jumps', () => {
+  const css = readFileSync(join(docs, 'assets/site.css'), 'utf8');
+  const start = 'html.js-motion .hero[data-hero-slot="rescue-review"]';
+  assert.ok(css.includes(`${start} .hero-stage { min-height:calc(100svh - var(--header-h)); }`));
+  assert.ok(css.includes(`${start} .hero-inner { align-self:stretch; display:flex; flex-direction:column; justify-content:flex-end; }`));
+  assert.ok(css.includes(`@media (min-width:900px) { ${start} .hero-inner { justify-content:flex-start; } }`));
+  assert.match(css, /\.hero\.is-scrub \.hero-inner \{[^}]*justify-content:flex-end; padding-block:2rem; \}/);
+});
+
 test('town and service copy length, doorway overlap, confirms', () => {
   const towns = [];
   for (const file of htmlFiles()) {
