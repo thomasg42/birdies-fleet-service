@@ -39,6 +39,7 @@ export const SITE = {
   trust: 'Insured. Locally owned. Jay Smith, owner and mobile mechanic.',
   region: 'Southwest Montana',
   url: 'https://birdiesfleet.com',
+  googleProof: 'googlee9f8e4fed261be38.html',
   customDomain: 'birdiesfleet.com',
   launched: true,
   leadEndpoint: 'https://birdies-booking.forevergoldai.workers.dev/leads',

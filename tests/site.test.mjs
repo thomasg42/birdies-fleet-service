@@ -52,7 +52,7 @@ function visible(html) {
     .replace(/<[^>]+>/g, ' ');
 }
 function htmlFiles() {
-  return walk(docs).filter((f) => f.endsWith('.html'));
+  return walk(docs).filter((f) => f.endsWith('.html') && !f.endsWith(SITE.googleProof));
 }
 function lum(hex) {
   const n = hex.replace('#', '');
@@ -725,3 +725,7 @@ test('gallery uses native popovers with direct-link fallback, and marketing-only
 test('all served WebP images have no EXIF or XMP, including retained assets',()=>{for(const f of walk(join(docs,'assets')).filter(f=>f.endsWith('.webp'))){const b=readFileSync(f);for(let i=12;i+8<=b.length;){const type=b.toString('ascii',i,i+4);assert.ok(!['EXIF','XMP '].includes(type),f);const n=b.readUInt32LE(i+4);i+=8+n+(n%2);}}});
 
 test('social preview stays a compact PNG',()=>{assert.ok(statSync(join(docs,'assets/og.png')).size<=200000);});
+
+test('Google Search Console proof file is published', () => {
+  assert.equal(readFileSync(join(docs, SITE.googleProof), 'utf8'), `google-site-verification: ${SITE.googleProof}\n`);
+});
