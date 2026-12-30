@@ -111,7 +111,9 @@ test('seo contract, one h1, launched noindex, links and assets', () => {
     assert.match(html, /rel="canonical"/);
     assert.match(html, /property="og:image"/);
     assert.match(html, /name="twitter:card"/);
-    assert.match(html, SITE.launched ? /content="index, follow"/ : /noindex, nofollow/);
+    // Sign-in, reschedule and the 404 page stay out of Google even after launch.
+    const hidden = !SITE.launched || /(?:404\.html|(?:fleet-login|fleet-admin|reschedule)[\\/]index\.html)$/.test(file);
+    assert.match(html, hidden ? /content="noindex, nofollow"/ : /content="index, follow"/, file);
     const h1s = html.match(/<h1\b/g) || [];
     assert.equal(h1s.length, 1, file);
     assert.match(html, /tel:\+14355314127/);

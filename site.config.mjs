@@ -40,7 +40,7 @@ export const SITE = {
   region: 'Southwest Montana',
   url: 'https://birdiesfleet.com',
   customDomain: 'birdiesfleet.com',
-  launched: false,
+  launched: true,
   leadEndpoint: 'https://birdies-booking.forevergoldai.workers.dev/leads',
   phone: { display: '435-531-4127', e164: '+14355314127', schema: '+1-435-531-4127' },
   booking: { api: 'https://birdies-booking.forevergoldai.workers.dev', ...DEFAULT_RULES },
