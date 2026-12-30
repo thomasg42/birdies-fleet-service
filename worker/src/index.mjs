@@ -633,9 +633,16 @@ async function ownerRoutes(request, env, path, body) {
 
 // Sends waiting outbox rows to the n8n notification webhook. With no NOTIFY_WEBHOOK set this
 // is a dry run: nothing leaves, and every message stays readable at GET /admin/outbox.
-export async function deliverPending(env, fetchImpl = fetch) {
+// Five quick tries cover about 25 minutes. After that Jay's own messages (new bookings, leads, emergencies) are tried
+// once an hour, five more times, so a longer outage does not lose a customer. Customer messages stop at five tries:
+// a late one would confuse them.
+const QUICK_TRIES = 5;
+const OWNER_TRIES = 10;
+export async function deliverPending(env, fetchImpl = fetch, at = new Date()) {
   if (!env.NOTIFY_WEBHOOK) return 0;
-  const { results } = await env.DB.prepare('SELECT * FROM outbox WHERE delivered_at IS NULL AND attempts < 5 ORDER BY id LIMIT 25').all();
+  const { results } = await env.DB.prepare(
+    "SELECT * FROM outbox WHERE delivered_at IS NULL AND (attempts < ?1 OR (?2 = 1 AND to_role = 'owner' AND attempts < ?3 AND created_at > ?4)) ORDER BY attempts, id LIMIT 25",
+  ).bind(QUICK_TRIES, at.getUTCMinutes() < 5 ? 1 : 0, OWNER_TRIES, new Date(at.getTime() - 864e5).toISOString()).all();
   let sent = 0;
   for (const row of results) {
     let error = null;
@@ -666,6 +673,15 @@ export async function deliverPending(env, fetchImpl = fetch) {
   return sent;
 }
 
+// How many messages from the last day should have gone out by now and have not. The hourly site alarm reads this from
+// /health and tells Thomas. A count only: no names, numbers or message text.
+async function stuckMessages(env, at = new Date()) {
+  if (!env.NOTIFY_WEBHOOK) return 0;
+  const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM outbox WHERE delivered_at IS NULL AND attempts > 0 AND created_at < ? AND created_at > ?')
+    .bind(new Date(at.getTime() - 20 * 60e3).toISOString(), new Date(at.getTime() - 864e5).toISOString()).first();
+  return row.n;
+}
+
 // ---------- router ----------
 
 async function route(request, env) {
@@ -688,7 +704,7 @@ async function route(request, env) {
   }
 
   if (path.startsWith('/admin/')) return admin(request, env, path, body);
-  if (method === 'GET' && (path === '/' || path === '/health')) return json(200, { ok: true, service: 'birdies-booking' });
+  if (method === 'GET' && (path === '/' || path === '/health')) return json(200, { ok: true, service: 'birdies-booking', stuck: await stuckMessages(env) });
   if (method === 'GET' && path === '/availability') return json(200, await availability(env.DB, now));
   if (method === 'POST' && path === '/bookings') return bookPublic(env, now, body, ip);
   if (method === 'POST' && path === '/fleet/login') return login(env, body, ip);

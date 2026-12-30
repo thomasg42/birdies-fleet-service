@@ -307,6 +307,30 @@ test('notifications: dry run sends nothing; with a webhook every draft is delive
   assert.match(sent[0].body.event.bookingId, /^bk_/, 'the calendar entry carries its booking id');
 });
 
+test('a long outage does not lose Jay a customer, and /health says messages are stuck', async () => {
+  const t = setup({ NOTIFY_WEBHOOK: 'https://hook.test' });
+  const add = (role, minutesAgo) => t.env.DB.prepare('INSERT INTO outbox (kind, to_role, text, created_at) VALUES (?, ?, ?, ?)')
+    .bind('LEAD', role, 'x', new Date(Date.now() - minutesAgo * 60e3).toISOString()).run();
+  await add('owner', 60);
+  await add('customer', 60);
+  let calls = 0;
+  const down = async () => { calls += 1; return { ok: false, status: 503 }; };
+  const quarterPast = new Date(); quarterPast.setUTCMinutes(15);
+  const onTheHour = new Date(); onTheHour.setUTCMinutes(1);
+  assert.equal((await t.call('GET', '/health')).body.stuck, 0, 'Not tried yet is not stuck');
+  for (let i = 0; i < 8; i += 1) await deliverPending(t.env, down, quarterPast);
+  assert.equal(calls, 10, 'Five quick tries each');
+  assert.equal((await t.call('GET', '/health')).body.stuck, 2);
+  for (let i = 0; i < 8; i += 1) await deliverPending(t.env, down, onTheHour);
+  assert.equal(calls, 15, 'Then five hourly tries, for the owner only');
+  t.env.DB.prepare('UPDATE outbox SET attempts = 6').run();
+  assert.equal(await deliverPending(t.env, async () => ({ ok: true }), onTheHour), 1);
+  assert.equal(t.rows('SELECT to_role FROM outbox WHERE delivered_at IS NOT NULL')[0].to_role, 'owner');
+  await add('owner', 60 * 30);
+  t.env.DB.prepare('UPDATE outbox SET attempts = 5, created_at = ?').bind(new Date(Date.now() - 30 * 3600e3).toISOString()).run();
+  assert.equal((await t.call('GET', '/health')).body.stuck, 0, 'Old history never sets off the alarm');
+});
+
 test('fleet can book later the same day with an hour of notice, not less', async () => {
   const t = setup();
   const acme = await fleetLogin(t);
