@@ -306,6 +306,22 @@ test('contrast pairs pass AA for small text', () => {
   }
 });
 
+test('words on the light reading sections stay readable over the seasonal scenery', () => {
+  // 2027-01-01: the dark scenery wash also landed on the light sections, so phones showed dark text on dark grey.
+  // Google's accessibility score stayed at 100: it does not judge text over a gradient or picture.
+  const css = readFileSync(join(docs, 'assets/site.css'), 'utf8');
+  const rule = css.match(/\.section:has\(\[data-service-copy\]\) > \.seasonal-backdrop::after, \.page-marketing \.section:has\(\[data-local-copy\]\) > \.seasonal-backdrop::after \{ background:var\(--bone\); opacity:([.\d]+); \}/);
+  assert.ok(rule, 'the light wash is missing');
+  assert.ok(css.indexOf(rule[0]) > css.indexOf('.seasonal-backdrop::after { opacity:.8; }'), 'the light wash must come after the dark one');
+  const hex = (name) => css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'))[1];
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (top, under, a) => '#' + rgb(top).map((v, i) => Math.round(v * a + rgb(under)[i] * (1 - a)).toString(16).padStart(2, '0')).join('');
+  for (const dark of css.match(/--season-dark:(#[0-9a-f]{6})/g).map((x) => x.split(':')[1])) {
+    const worst = mix(hex('bone'), dark, Number(rule[1]));
+    assert.ok(ratio(hex('ink'), worst) >= 7, `${hex('ink')} on ${worst}: ${ratio(hex('ink'), worst)}`);
+  }
+});
+
 test('script budget and privacy and consent', () => {
   const byte = (name) => statSync(join(docs, 'assets', name)).size;
   const sum = (names) => names.reduce((n, name) => n + byte(name), 0);

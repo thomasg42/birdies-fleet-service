@@ -603,6 +603,11 @@ body[data-season="spring"] .seasonal-weather { width:1px; height:22px; border-ra
 .seasonal-section .cards { background:var(--bone); }
 .seasonal-section .card { background:var(--bone); }
 .seasonal-section .panel { background:var(--char-900); }
+/* Light reading sections (service and town words) get a light wash. The dark one put dark text on dark grey (found 2027-01-01). */
+.page-marketing .section:has([data-service-copy]) > .seasonal-backdrop::after, .page-marketing .section:has([data-local-copy]) > .seasonal-backdrop::after { background:var(--bone); opacity:.88; }
+@media(min-width:1100px) {
+ .page-marketing .section:has([data-service-copy]) > .seasonal-backdrop::after, .page-marketing .section:has([data-local-copy]) > .seasonal-backdrop::after { background:linear-gradient(90deg,transparent,var(--bone) 14%,var(--bone) 86%,transparent); opacity:.94; }
+}
 @media(max-width:700px) {
  .seasonal-leaf { width:calc(var(--leaf-mobile-size,1) * 42px) !important; }
  .seasonal-leaf:nth-of-type(3n) { display:none; }
